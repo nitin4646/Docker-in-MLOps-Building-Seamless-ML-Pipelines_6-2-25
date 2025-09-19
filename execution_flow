@@ -1,0 +1,137 @@
+How Docker fits into MLOps and how it helps in building seamless ML pipelines:
+
+🔹 Why Docker in MLOps?
+
+In MLOps, reproducibility, scalability, and consistency across environments are key. Docker provides:
+
+Reproducible Environments → “Works on my machine” issue is eliminated.
+
+Portability → Same image runs on laptop, Kubernetes, or cloud.
+
+Scalability → Easy deployment with orchestrators like Kubernetes.
+
+Isolation → Different ML projects/libraries can run without dependency clashes.
+
+🔹 MLOps Pipeline Stages with Docker
+
+Data Ingestion & Preprocessing
+
+Package data extraction/transformation scripts inside a Docker container.
+
+Example: A container with pandas, dask, or pyspark for preprocessing.
+
+Model Training
+
+Containerize training code with dependencies (e.g., TensorFlow/PyTorch).
+
+GPU-enabled Docker images allow reproducible training across cloud/on-prem.
+
+Training jobs can run in parallel containers.
+
+Model Evaluation & Validation
+
+Testing models in isolated environments ensures consistent metrics.
+
+A Docker image with scikit-learn, mlflow, or pytest for validation.
+
+Model Packaging
+
+Store the trained model inside a Docker image or alongside an inference API.
+
+Example: Flask/FastAPI + trained model in one container.
+
+Model Deployment
+
+Serve models in containers using:
+
+REST API (Flask/FastAPI)
+
+gRPC API
+
+Model servers like TensorFlow Serving, TorchServe, MLflow Serving.
+
+Deploy to Kubernetes, AWS ECS, GCP Cloud Run, etc.
+
+Monitoring & Retraining
+
+Sidecar containers can monitor logs, metrics, and drift.
+
+Automated retraining pipelines can be containerized and triggered.
+
+🔹 Example: Seamless ML Pipeline with Docker
+
+Folder Structure
+
+mlops-pipeline/
+│── data_pipeline/
+│    ├── Dockerfile
+│    ├── preprocess.py
+│── training/
+│    ├── Dockerfile
+│    ├── train.py
+│── inference/
+│    ├── Dockerfile
+│    ├── app.py
+│── docker-compose.yml
+
+
+Training Dockerfile---------------------------
+
+FROM python:3.10-slim
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY train.py .
+CMD ["python", "train.py"]
+
+
+Inference Dockerfile-------------------------
+
+FROM python:3.10-slim
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY app.py model.pkl .  # trained model included
+CMD ["python", "app.py"]
+
+
+docker-compose.yml----------------------------
+
+version: "3.9"
+services:
+  preprocessing:
+    build: ./data_pipeline
+    volumes:
+      - ./data:/data
+  training:
+    build: ./training
+    depends_on:
+      - preprocessing
+  inference:
+    build: ./inference
+    ports:
+      - "8000:8000"
+    depends_on:
+      - training
+
+This pipeline-------------------------------
+
+Runs preprocessing → produces clean data.
+
+Runs training → saves a trained model.
+
+Runs inference service → serves the model via API.
+
+---------------------------------------------------
+
+🔹 Docker in Full MLOps Workflow
+
+CI/CD + MLOps: Use Docker images in Jenkins, GitHub Actions, or GitLab CI to automate pipelines.
+
+Model Registry: Store Dockerized models in MLflow Model Registry or push to DockerHub/ECR/GCR.
+
+Kubernetes: Orchestrate Docker containers for scalable ML workloads.
